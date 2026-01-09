@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>V-Vortex | Winners Revealed</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00ffff;
+            --secondary: #ff00ff;
+            --accent: #ffff00;
+            --dark: #0a0a0f;
+            --darker: #050508;
+            --glow: rgba(0, 255, 255, 0.5);
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--darker);
+            color: #fff;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Animated background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(0, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 0, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(255, 255, 0, 0.05) 0%, transparent 50%);
+            animation: bgMove 20s ease-in-out infinite alternate;
+        }
+
+        @keyframes bgMove {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(-50px, -50px) rotate(10deg); }
+        }
+
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: 0;
+            animation: gridScroll 20s linear infinite;
+        }
+
+        @keyframes gridScroll {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(50px); }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 60px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 80px;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 6rem;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            position: relative;
+            display: inline-block;
+            animation: glowPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { 
+                filter: drop-shadow(0 0 20px rgba(0, 255, 255, 0.6)) 
+                        drop-shadow(0 0 40px rgba(255, 0, 255, 0.4));
+            }
+            50% { 
+                filter: drop-shadow(0 0 30px rgba(0, 255, 255, 0.8)) 
+                        drop-shadow(0 0 60px rgba(255, 0, 255, 0.6));
+            }
+        }
+
+        .subtitle {
+            font-size: 1.8rem;
+            font-weight: 300;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 20px;
+        }
+
+        /* Winners Section */
+        .winners-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 40px;
+            margin-top: 60px;
+            perspective: 1000px;
+        }
+
+        /* Winner Cards */
+        .winner-card {
+            position: relative;
+            background: linear-gradient(145deg, rgba(10, 10, 15, 0.9), rgba(20, 20, 30, 0.8));
+            border-radius: 24px;
+            padding: 40px;
+            border: 2px solid transparent;
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            animation: fadeInUp 1s ease-out backwards;
+            overflow: hidden;
+        }
+
+        /* Haze effect */
+        .winner-card.hidden .card-content {
+            filter: blur(20px);
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .winner-card.hidden .rank-badge {
+            filter: blur(15px);
+            opacity: 0.2;
+        }
+
+        .winner-card.hidden::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(255, 255, 255, 0.03) 0px,
+                    transparent 2px,
+                    transparent 4px,
+                    rgba(255, 255, 255, 0.03) 6px
+                ),
+                radial-gradient(circle at 50% 50%, rgba(0, 255, 255, 0.1), transparent);
+            animation: hazeScan 3s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes hazeScan {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+
+        .winner-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 24px;
+            padding: 2px;
+            background: linear-gradient(145deg, var(--primary), var(--secondary), var(--accent));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .winner-card:hover::before {
+            opacity: 1;
+        }
+
+        .winner-card::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--glow), transparent);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+            pointer-events: none;
+        }
+
+        .winner-card:hover::after {
+            width: 400px;
+            height: 400px;
+        }
+
+        .winner-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 
+                0 30px 60px rgba(0, 255, 255, 0.3),
+                0 0 80px rgba(255, 0, 255, 0.2);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(60px) rotateX(20deg);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) rotateX(0);
+            }
+        }
+
+        .winner-card:nth-child(1) { animation-delay: 0.2s; }
+        .winner-card:nth-child(2) { animation-delay: 0.4s; }
+        .winner-card:nth-child(3) { animation-delay: 0.6s; }
+
+        /* Rank Badge */
+        .rank-badge {
+            position: absolute;
+            top: -15px;
+            right: 30px;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            border-radius: 50%;
+            z-index: 2;
+            animation: rotateBadge 10s linear infinite;
+        }
+
+        @keyframes rotateBadge {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .rank-badge::before {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, var(--primary), var(--secondary), var(--accent), var(--primary));
+            animation: rotateBadge 3s linear infinite reverse;
+            z-index: -1;
+        }
+
+        .rank-badge span {
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--dark);
+            border-radius: 50%;
+            animation: counterRotate 10s linear infinite;
+        }
+
+        @keyframes counterRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(-360deg); }
+        }
+
+        /* First Place Styles */
+        .winner-card.first {
+            background: linear-gradient(145deg, rgba(255, 215, 0, 0.1), rgba(255, 140, 0, 0.05));
+        }
+
+        .winner-card.first .rank-badge {
+            color: #FFD700;
+        }
+
+        /* Second Place Styles */
+        .winner-card.second {
+            background: linear-gradient(145deg, rgba(192, 192, 192, 0.1), rgba(169, 169, 169, 0.05));
+        }
+
+        .winner-card.second .rank-badge {
+            color: #C0C0C0;
+        }
+
+        /* Third Place Styles */
+        .winner-card.third {
+            background: linear-gradient(145deg, rgba(205, 127, 50, 0.1), rgba(184, 115, 51, 0.05));
+        }
+
+        .winner-card.third .rank-badge {
+            color: #CD7F32;
+        }
+
+        /* Card Content */
+        .card-content {
+            position: relative;
+            z-index: 1;
+            margin-top: 40px;
+        }
+
+        .rank-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            opacity: 0.6;
+        }
+
+        .team-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            letter-spacing: 0.02em;
+            background: linear-gradient(135deg, #fff, rgba(255, 255, 255, 0.7));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .project-name {
+            font-size: 1.3rem;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 25px;
+            font-style: italic;
+        }
+
+        .prize-amount {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .winner-card.first .prize-amount {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .winner-card.second .prize-amount {
+            background: linear-gradient(135deg, #C0C0C0, #A9A9A9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .winner-card.third .prize-amount {
+            background: linear-gradient(135deg, #CD7F32, #B8733B);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Particles */
+        .particle {
+            position: fixed;
+            width: 3px;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            animation: float 8s ease-in-out infinite;
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        @keyframes float {
+            0%, 100% { 
+                transform: translateY(0) translateX(0);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { 
+                transform: translateY(-100vh) translateX(50px);
+                opacity: 0;
+            }
+        }
+
+        /* Media Queries */
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 3.5rem;
+            }
+
+            .subtitle {
+                font-size: 1.2rem;
+                letter-spacing: 0.2em;
+            }
+
+            .winners-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+            .winner-card {
+                padding: 30px;
+            }
+
+            .team-name {
+                font-size: 1.8rem;
+            }
+
+            .prize-amount {
+                font-size: 2rem;
+            }
+        }
+
+        /* Hover effects for better interactivity */
+        .winner-card .team-name {
+            transition: transform 0.3s;
+        }
+
+        .winner-card:hover .team-name {
+            transform: translateX(5px);
+        }
+
+        /* Trophy icon decoration */
+        .trophy-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 20px;
+            display: block;
+            filter: drop-shadow(0 0 10px currentColor);
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Reveal Button */
+        .reveal-btn {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--dark);
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 10;
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.4);
+            animation: btnPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes btnPulse {
+            0%, 100% { 
+                transform: translateX(-50%) scale(1);
+                box-shadow: 0 10px 30px rgba(0, 255, 255, 0.4);
+            }
+            50% { 
+                transform: translateX(-50%) scale(1.05);
+                box-shadow: 0 15px 40px rgba(0, 255, 255, 0.6);
+            }
+        }
+
+        .reveal-btn:hover {
+            transform: translateX(-50%) scale(1.1);
+            box-shadow: 0 15px 50px rgba(0, 255, 255, 0.7);
+        }
+
+        .reveal-btn:active {
+            transform: translateX(-50%) scale(0.95);
+        }
+
+        .winner-card.hidden .reveal-btn {
+            display: block;
+        }
+
+        .winner-card:not(.hidden) .reveal-btn {
+            display: none;
+        }
+
+        /* Crazy Reveal Animations */
+        .winner-card.revealing {
+            animation: crazyReveal 1.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes crazyReveal {
+            0% {
+                transform: scale(1) rotate(0deg);
+            }
+            20% {
+                transform: scale(0.8) rotate(-5deg);
+            }
+            40% {
+                transform: scale(1.3) rotate(5deg);
+            }
+            60% {
+                transform: scale(0.9) rotate(-3deg);
+            }
+            80% {
+                transform: scale(1.1) rotate(2deg);
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        /* Explosion particles on reveal */
+        .particle-burst {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: particleExplode 1s ease-out forwards;
+        }
+
+        @keyframes particleExplode {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--tx), var(--ty)) scale(0);
+            }
+        }
+
+        /* Shockwave effect */
+        .shockwave {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            border: 3px solid var(--primary);
+            transform: translate(-50%, -50%);
+            animation: shockwaveExpand 1s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes shockwaveExpand {
+            0% {
+                width: 0;
+                height: 0;
+                opacity: 1;
+            }
+            100% {
+                width: 500px;
+                height: 500px;
+                opacity: 0;
+            }
+        }
+
+        /* Glitch effect on reveal */
+        .winner-card.revealing .team-name {
+            animation: glitchText 0.5s steps(2) 3;
+        }
+
+        @keyframes glitchText {
+            0%, 100% {
+                transform: translate(0);
+                opacity: 1;
+            }
+            25% {
+                transform: translate(-5px, 2px);
+                opacity: 0.8;
+            }
+            50% {
+                transform: translate(5px, -2px);
+                opacity: 0.9;
+            }
+            75% {
+                transform: translate(-3px, -3px);
+                opacity: 0.7;
+            }
+        }
+
+        /* Flash effect */
+        .flash-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle, rgba(0, 255, 255, 0.8), transparent);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 9999;
+            animation: flashEffect 0.5s ease-out;
+        }
+
+        @keyframes flashEffect {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 1; }
+        }
+
+        /* Energy ring effect */
+        .energy-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-top-color: var(--primary);
+            border-right-color: var(--secondary);
+            transform: translate(-50%, -50%);
+            animation: spinRing 0.8s linear forwards;
+            pointer-events: none;
+        }
+
+        @keyframes spinRing {
+            0% {
+                transform: translate(-50%, -50%) rotate(0deg) scale(0.5);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -50%) rotate(720deg) scale(3);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    <div class="grid-overlay"></div>
+
+    <!-- Particles -->
+    <script>
+        for (let i = 0; i < 20; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 8 + 's';
+            particle.style.animationDuration = (8 + Math.random() * 4) + 's';
+            document.body.appendChild(particle);
+        }
+    </script>
+
+    <div class="container">
+        <header>
+            <h1 class="logo">V-VORTEX</h1>
+            <p class="subtitle">Winners Revealed</p>
+        </header>
+
+        <div class="winners-grid">
+            <!-- First Place -->
+            <div class="winner-card first hidden" id="winner1">
+                <div class="rank-badge">
+                    <span>1</span>
+                </div>
+                <div class="card-content">
+                    <svg class="trophy-icon" viewBox="0 0 24 24" fill="currentColor" style="color: #FFD700;">
+                        <path d="M20 7h-3V5c0-1.1-.9-2-2-2H9c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v3c0 2.2 1.8 4 4 4v1c0 1.1.9 2 2 2h2v2h4v-2h2c1.1 0 2-.9 2-2v-1c2.2 0 4-1.8 4-4V9c0-1.1-.9-2-2-2zM6 14c-1.1 0-2-.9-2-2v-2h2v4zm8 3H10v-1h4v1zm6-5c0 1.1-.9 2-2 2v-4h2v2z"/>
+                    </svg>
+                    <p class="rank-text">First Place</p>
+                    <h2 class="team-name">Team Alpha</h2>
+                    <p class="project-name">Project: AI Vision</p>
+                    <div class="prize-amount">$5,000</div>
+                </div>
+                <button class="reveal-btn" onclick="revealWinner(1)">
+                    🏆 Reveal Champion
+                </button>
+            </div>
+
+            <!-- Second Place -->
+            <div class="winner-card second hidden" id="winner2">
+                <div class="rank-badge">
+                    <span>2</span>
+                </div>
+                <div class="card-content">
+                    <svg class="trophy-icon" viewBox="0 0 24 24" fill="currentColor" style="color: #C0C0C0;">
+                        <path d="M20 7h-3V5c0-1.1-.9-2-2-2H9c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v3c0 2.2 1.8 4 4 4v1c0 1.1.9 2 2 2h2v2h4v-2h2c1.1 0 2-.9 2-2v-1c2.2 0 4-1.8 4-4V9c0-1.1-.9-2-2-2zM6 14c-1.1 0-2-.9-2-2v-2h2v4zm8 3H10v-1h4v1zm6-5c0 1.1-.9 2-2 2v-4h2v2z"/>
+                    </svg>
+                    <p class="rank-text">Second Place</p>
+                    <h2 class="team-name">Code Warriors</h2>
+                    <p class="project-name">Project: DataFlow</p>
+                    <div class="prize-amount">$3,000</div>
+                </div>
+                <button class="reveal-btn" onclick="revealWinner(2)">
+                    🥈 Reveal Winner
+                </button>
+            </div>
+
+            <!-- Third Place -->
+            <div class="winner-card third hidden" id="winner3">
+                <div class="rank-badge">
+                    <span>3</span>
+                </div>
+                <div class="card-content">
+                    <svg class="trophy-icon" viewBox="0 0 24 24" fill="currentColor" style="color: #CD7F32;">
+                        <path d="M20 7h-3V5c0-1.1-.9-2-2-2H9c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v3c0 2.2 1.8 4 4 4v1c0 1.1.9 2 2 2h2v2h4v-2h2c1.1 0 2-.9 2-2v-1c2.2 0 4-1.8 4-4V9c0-1.1-.9-2-2-2zM6 14c-1.1 0-2-.9-2-2v-2h2v4zm8 3H10v-1h4v1zm6-5c0 1.1-.9 2-2 2v-4h2v2z"/>
+                    </svg>
+                    <p class="rank-text">Third Place</p>
+                    <h2 class="team-name">Innovation Squad</h2>
+                    <p class="project-name">Project: EcoTrack</p>
+                    <div class="prize-amount">$1,500</div>
+                </div>
+                <button class="reveal-btn" onclick="revealWinner(3)">
+                    🥉 Reveal Winner
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function revealWinner(winnerId) {
+            const card = document.getElementById('winner' + winnerId);
+            const cardRect = card.getBoundingClientRect();
+            
+            // Add flash effect
+            const flash = document.createElement('div');
+            flash.className = 'flash-overlay';
+            document.body.appendChild(flash);
+            setTimeout(() => flash.remove(), 500);
+            
+            // Add shockwave
+            const shockwave = document.createElement('div');
+            shockwave.className = 'shockwave';
+            card.appendChild(shockwave);
+            setTimeout(() => shockwave.remove(), 1000);
+            
+            // Add energy ring
+            const ring = document.createElement('div');
+            ring.className = 'energy-ring';
+            card.appendChild(ring);
+            setTimeout(() => ring.remove(), 800);
+            
+            // Create particle burst
+            const colors = ['#00ffff', '#ff00ff', '#ffff00'];
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle-burst';
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.left = '50%';
+                particle.style.top = '50%';
+                particle.style.boxShadow = `0 0 10px ${colors[Math.floor(Math.random() * colors.length)]}`;
+                
+                const angle = (Math.PI * 2 * i) / 30;
+                const distance = 150 + Math.random() * 100;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance;
+                
+                particle.style.setProperty('--tx', tx + 'px');
+                particle.style.setProperty('--ty', ty + 'px');
+                
+                card.appendChild(particle);
+                setTimeout(() => particle.remove(), 1000);
+            }
+            
+            // Screen shake
+            document.body.style.animation = 'shake 0.5s';
+            setTimeout(() => {
+                document.body.style.animation = '';
+            }, 500);
+            
+            // Reveal the card
+            setTimeout(() => {
+                card.classList.remove('hidden');
+                card.classList.add('revealing');
+                
+                // Remove revealing class after animation
+                setTimeout(() => {
+                    card.classList.remove('revealing');
+                }, 1500);
+            }, 300);
+        }
+        
+        // Add shake animation dynamically
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+                20%, 40%, 60%, 80% { transform: translateX(5px); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
